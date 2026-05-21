@@ -1,0 +1,548 @@
+/*
+============================================================================
+ main.ts
+============================================================================
+
+Yeh file pure NestJS application ka ENTRY POINT hai.
+Matlab project sabse pehle yahin se start hota hai.
+
+Agar project ko ek factory/manufacturing plant samjho:
+
+main.ts = Factory ka MAIN SWITCH BOARD
+
+Yahin se:
+- HTTP Server start hota hai
+- Kafka Consumer connect hota hai
+- Pure application ka bootstrap hota hai
+
+============================================================================
+*/
+
+
+/*
+============================================================================
+1. NestFactory Import
+============================================================================
+
+Short Mein:
+Yeh NestJS application ka "Main Engine Starter" hai.
+
+Express mein hum likhte the:
+
+    const app = express();
+
+NestJS mein wahi kaam:
+
+    NestFactory.create()
+
+karta hai.
+
+----------------------------------------------------------------------------
+
+Deep Detail:
+
+NestFactory ek class hai jo @nestjs/core package se aati hai.
+
+Iska kaam:
+
+✅ Saare modules ko load karna
+✅ Controllers ko initialize karna
+✅ Services ko inject karna
+✅ Dependency Injection setup karna
+✅ HTTP Server banana
+✅ Application ko boot karna
+
+Agar yeh import nahi hoga:
+❌ Application kabhi start nahi hogi.
+
+----------------------------------------------------------------------------
+
+Real Life Analogy:
+
+NestFactory = Car ka Engine Start Button
+
+Button dabaya:
+→ pura system active ho gaya.
+
+============================================================================
+*/
+
+import { NestFactory } from '@nestjs/core';
+
+
+
+/*
+============================================================================
+2. AppModule Import
+============================================================================
+
+Short Mein:
+Yeh pure project ka CENTRAL CONTROL ROOM hai.
+
+----------------------------------------------------------------------------
+
+Deep Detail:
+
+NestJS modular architecture follow karta hai.
+
+Har feature:
+- auth
+- notification
+- payment
+- prisma
+- kafka
+
+alag modules me ho sakta hai.
+
+AppModule root module hota hai.
+
+Yeh batata hai:
+
+✅ kaunsa controller use hoga
+✅ kaunsi service inject hogi
+✅ kaunsa database module active hai
+✅ kaunsi external dependency available hai
+
+----------------------------------------------------------------------------
+
+Simple Samjho:
+
+main.ts ko khud nahi pata:
+
+❌ kaunsa controller hai
+❌ kaunsi service hai
+❌ Prisma kaha hai
+❌ Kafka kaha hai
+
+Isliye hum:
+
+    NestFactory.create(AppModule)
+
+likhte hain.
+
+Matlab:
+
+"Bhai AppModule ke andar jo jo listed hai,
+sabko activate kar do."
+
+----------------------------------------------------------------------------
+
+Real Life Analogy:
+
+AppModule = Factory ka Blueprint / Map
+
+Isme likha hota hai:
+- machine kaha hai
+- worker kaha hai
+- wiring kaha hai
+
+============================================================================
+*/
+
+import { AppModule } from './app.module';
+
+
+
+/*
+============================================================================
+3. Transport & MicroserviceOptions Import
+============================================================================
+
+Yeh imports application ko sirf normal HTTP server se
+badal kar MICROservice bana dete hain.
+
+Package:
+
+    @nestjs/microservices
+
+----------------------------------------------------------------------------
+
+Transport
+----------------------------------------------------------------------------
+
+Short Mein:
+
+Yeh communication ka MEDIUM batata hai.
+
+Jaise:
+
+- HTTP
+- Kafka
+- RabbitMQ
+- Redis
+- gRPC
+
+Hamare case me:
+
+    Transport.KAFKA
+
+Matlab:
+
+"Kafka use karo communication ke liye."
+
+----------------------------------------------------------------------------
+
+Real Life Analogy:
+
+Transport = Road Type
+
+Jaise:
+- bike road
+- railway track
+- air route
+
+Kafka bhi ek communication highway hai.
+
+----------------------------------------------------------------------------
+
+MicroserviceOptions
+----------------------------------------------------------------------------
+
+Short Mein:
+
+Yeh TypeScript ko batata hai ki Kafka configuration ka
+structure kaisa hona chahiye.
+
+----------------------------------------------------------------------------
+
+Kaam:
+
+✅ type safety
+✅ autocomplete
+✅ spelling mistake detection
+✅ proper config structure
+
+Agar tum galti se:
+
+    broker
+
+likh do instead of:
+
+    brokers
+
+toh TypeScript pehle hi error de dega.
+
+----------------------------------------------------------------------------
+
+Real Life Analogy:
+
+MicroserviceOptions = Form Template
+
+Jisme fixed fields hote hain:
+- brokers
+- groupId
+- clientId
+
+============================================================================
+*/
+
+import { Transport, MicroserviceOptions } from '@nestjs/microservices';
+
+
+
+/*
+============================================================================
+4. bootstrap Function
+============================================================================
+
+Yeh application ka STARTING FUNCTION hai.
+
+Jab app run hoti hai:
+
+    npm run start:dev
+
+tab internally:
+→ bootstrap() call hota hai.
+
+----------------------------------------------------------------------------
+
+Real Life Analogy:
+
+bootstrap() = Factory Opening Procedure
+
+Sabse pehle:
+- electricity on
+- machines start
+- workers ready
+- gates open
+
+============================================================================
+*/
+
+async function bootstrap() {
+
+
+  /*
+  ==========================================================================
+  5. HTTP Application Create Karna
+  ==========================================================================
+
+  Yeh line ek NORMAL HTTP SERVER create karti hai.
+
+  Express me:
+
+      const app = express();
+
+  NestJS me:
+
+      NestFactory.create(AppModule)
+
+  --------------------------------------------------------------------------
+
+  Iske baad application:
+  ✅ APIs handle kar sakti hai
+  ✅ Postman requests le sakti hai
+  ✅ frontend requests le sakti hai
+
+  --------------------------------------------------------------------------
+
+  Yeh abhi tak:
+  ❌ Kafka consumer nahi hai
+
+  Sirf:
+  ✅ HTTP application hai
+
+  ==========================================================================
+  */
+
+  const app = await NestFactory.create(AppModule);
+
+
+
+  /*
+  ==========================================================================
+  6. Kafka Microservice Connect Karna
+  ==========================================================================
+
+  Yeh MOST IMPORTANT line hai.
+
+  Is line ke baad:
+  application sirf HTTP server nahi rehti.
+
+  Yeh:
+  ✅ Kafka Consumer
+  bhi ban jaati hai.
+
+  --------------------------------------------------------------------------
+
+  connectMicroservice()
+
+  ka matlab:
+
+  "Application ke andar ek aur communication system jodo."
+
+  ==========================================================================
+  */
+
+  app.connectMicroservice<MicroserviceOptions>({
+
+
+    /*
+    ========================================================================
+    7. Transport Type
+    ========================================================================
+
+    Yaha hum NestJS ko batate hain:
+
+        Kafka use karna hai.
+
+    Agar RabbitMQ hota:
+
+        Transport.RMQ
+
+    Agar Redis hota:
+
+        Transport.REDIS
+
+    =========================================================================
+    */
+
+    transport: Transport.KAFKA,
+
+
+
+    /*
+    ========================================================================
+    8. Kafka Configuration
+    ========================================================================
+
+    Yaha Kafka broker ki settings di jati hain.
+
+    Broker = Kafka server
+
+    =========================================================================
+    */
+
+    options: {
+
+
+      /*
+      ======================================================================
+      9. Kafka Client Configuration
+      ======================================================================
+
+      Yeh application ka Kafka identity card hai.
+
+      =========================================================================
+      */
+
+      client: {
+
+
+        /*
+        ====================================================================
+        brokers
+
+        Yeh Kafka server ka address hai.
+
+        localhost:9092
+
+        Matlab:
+        "Kafka server mere local machine par port 9092 pe chal raha hai."
+
+        ====================================================================
+        */
+
+        brokers: ['localhost:9092'],
+      },
+
+
+
+      /*
+      ======================================================================
+      10. Consumer Configuration
+      ======================================================================
+
+      Consumer matlab:
+      jo Kafka messages consume karta hai.
+
+      =========================================================================
+      */
+
+      consumer: {
+
+
+        /*
+        ====================================================================
+        groupId
+
+        Kafka me multiple consumers ho sakte hain.
+
+        groupId ek TEAM NAME hai.
+
+        Same group ke consumers:
+        → load balancing karte hain.
+
+        --------------------------------------------------------------------
+
+        Hamara group:
+
+            notification-group
+
+        Matlab:
+        notification related consumers ki team.
+
+        ====================================================================
+        */
+
+        groupId: 'notification-group',
+      },
+    },
+  });
+
+
+
+  /*
+  ==========================================================================
+  11. Kafka Microservice Start Karna
+  ==========================================================================
+
+  Abhi tak sirf configuration hui thi.
+
+  Yeh line actually Kafka listener ko START karti hai.
+
+  Iske baad:
+
+  application Kafka topics ko sunna start karti hai.
+
+  --------------------------------------------------------------------------
+
+  Agar yeh line nahi hogi:
+
+  ❌ Kafka connect nahi hoga
+  ❌ @EventPattern kaam nahi karega
+
+  ==========================================================================
+  */
+
+  await app.startAllMicroservices();
+
+
+
+  /*
+  ==========================================================================
+  12. HTTP Server Start Karna
+  ==========================================================================
+
+  Yeh normal backend server ko port 3000 pe start karta hai.
+
+  Ab application:
+  ✅ browser requests
+  ✅ Postman requests
+
+  handle kar sakti hai.
+
+  --------------------------------------------------------------------------
+
+  localhost:3000
+
+  ==========================================================================
+  */
+
+  await app.listen(3000);
+
+
+
+  /*
+  ==========================================================================
+  13. Success Message
+  ==========================================================================
+
+  Yeh sirf console message hai.
+
+  Isse pata chalta hai:
+
+  ✅ HTTP server running
+  ✅ Kafka consumer running
+
+  ==========================================================================
+  */
+
+  console.log(
+    'Notification Microservice live hai port 3000 par aur Kafka ko sun rhi hai!',
+  );
+}
+
+
+
+/*
+============================================================================
+14. Application Start
+============================================================================
+
+Yeh line bootstrap function ko call karti hai.
+
+Agar yeh line nahi hogi:
+
+❌ application kabhi start nahi hogi.
+
+----------------------------------------------------------------------------
+
+Real Life Analogy:
+
+Factory ka main power ON button.
+
+============================================================================
+*/
+
+bootstrap();
